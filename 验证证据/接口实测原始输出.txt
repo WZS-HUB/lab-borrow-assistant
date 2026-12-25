@@ -1,0 +1,736 @@
+实训室设备借用与归还助手　接口实测原始输出
+记录时间：2026-12-25 11:03:10
+服务：python app.py　端口 8011
+试用库：证据试用.db（交付库的副本，交付数据未被改动）
+
+───── 第 1 步：接班看到的状态与账目统计 ─────
+GET /api/state
+HTTP 200
+{
+  "business_now": "2026-12-18 17:00",
+  "db_path": "D:\\ws28\\11111\\student\\data\\证据试用.db",
+  "handover_at": "2026-12-18 17:00",
+  "model_configured": false,
+  "ok": true,
+  "seeded_at": "2026-12-25 10:35",
+  "sources": {
+    "assets_rows": "36",
+    "assets_sha": "bfe7726759bcd0fe",
+    "records_rows": "72",
+    "records_sha": "6fd200b71fde99f3"
+  },
+  "stats": {
+    "assets": 36,
+    "in_store": 28,
+    "out": 8,
+    "overdue": 1,
+    "records": 73,
+    "unknown_due": 3
+  }
+}
+
+───── 第 2 步：在借与逾期清单 ─────
+GET /api/out
+HTTP 200
+{
+  "items": [
+    {
+      "asset_id": "MT-01",
+      "asset_model": "UT33D+",
+      "asset_name": "数字万用表",
+      "book_ref": "06-03",
+      "borrower": "陈俊熙",
+      "created_at": "2026-12-25 10:35",
+      "due_date": "2026-12-17",
+      "home_location": "测量区 B1",
+      "id": 63,
+      "is_open": true,
+      "lend_at": "2026-12-14 15:25",
+      "lend_teacher": "陈佑楷",
+      "model": "UT33D+",
+      "name": "数字万用表",
+      "origin": "登记簿",
+      "overdue_days": 1,
+      "purpose": "电池电压实测",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "逾期 1 天"
+    },
+    {
+      "asset_id": "RB-03",
+      "asset_model": "Yanshee",
+      "asset_name": "人形机器人",
+      "book_ref": "05-07",
+      "borrower": "蔡梓谦",
+      "created_at": "2026-12-25 10:35",
+      "due_date": "2026-12-18",
+      "home_location": "机器人区 C1",
+      "id": 55,
+      "is_open": true,
+      "lend_at": "2026-12-09 14:56",
+      "lend_teacher": "周未",
+      "model": "Yanshee",
+      "name": "人形机器人",
+      "origin": "登记簿",
+      "overdue_days": 0,
+      "purpose": "迎宾演示",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "今日到期"
+    },
+    {
+      "asset_id": "DK-01",
+      "asset_model": "ESP32-DevKitC",
+      "asset_name": "开发板",
+      "book_ref": "06-01",
+      "borrower": "周乐恒",
+      "created_at": "2026-12-25 10:35",
+      "due_date": "2026-12-21",
+      "home_location": "嵌入式区 A1",
+      "id": 61,
+      "is_open": true,
+      "lend_at": "2026-12-14 08:42",
+      "lend_teacher": "陈佑楷",
+      "model": "ESP32-DevKitC",
+      "name": "开发板",
+      "origin": "登记簿",
+      "overdue_days": 0,
+      "purpose": "定时采样",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "在借"
+    },
+    {
+      "asset_id": "DK-06",
+      "asset_model": "ESP32-DevKitC",
+      "asset_name": "开发板",
+      "book_ref": "06-11",
+      "borrower": "黄博远",
+      "created_at": "2026-12-25 10:35",
+      "due_date": "2026-12-21",
+      "home_location": "嵌入式区 A1",
+      "id": 71,
+      "is_open": true,
+      "lend_at": "2026-12-18 09:24",
+      "lend_teacher": "周未",
+      "model": "ESP32-DevKitC",
+      "name": "开发板",
+      "origin": "登记簿",
+      "overdue_days": 0,
+      "purpose": "串口调试",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "在借"
+    },
+    {
+      "asset_id": "UG-02",
+      "asset_model": "uGOT",
+      "asset_name": "模块化机器人",
+      "book_ref": "06-06",
+      "borrower": "吴景皓",
+      "created_at": "2026-12-25 10:35",
+      "due_date": "2026-12-22",
+      "home_location": "机器人区 C3",
+      "id": 66,
+      "is_open": true,
+      "lend_at": "2026-12-16 09:18",
+      "lend_teacher": "陈佑楷",
+      "model": "uGOT",
+      "name": "模块化机器人",
+      "origin": "登记簿",
+      "overdue_days": 0,
+      "purpose": "巡线调参",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "在借"
+    },
+    {
+      "asset_id": "US-04",
+      "asset_model": "HC-SR04",
+      "asset_name": "超声波传感器",
+      "book_ref": "05-12",
+      "borrower": "林婉晴",
+      "created_at": "2026-12-25 10:35",
+      "due_date": null,
+      "home_location": "传感器区 D2",
+      "id": 60,
+      "is_open": true,
+      "lend_at": "2026-12-11 14:21",
+      "lend_teacher": "周未",
+      "model": "HC-SR04",
+      "name": "超声波传感器",
+      "origin": "登记簿",
+      "overdue_days": null,
+      "purpose": "倒车提醒",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "未约归期"
+    },
+    {
+      "asset_id": "TH-04",
+      "asset_model": "DHT22",
+      "asset_name": "温湿度传感器",
+      "book_ref": "06-09",
+      "borrower": "刘昱航",
+      "created_at": "2026-12-25 10:35",
+      "due_date": null,
+      "home_location": "传感器区 D1",
+      "id": 69,
+      "is_open": true,
+      "lend_at": "2026-12-17 11:22",
+      "lend_teacher": "陈佑楷",
+      "model": "DHT22",
+      "name": "温湿度传感器",
+      "origin": "登记簿",
+      "overdue_days": null,
+      "purpose": "机柜测温",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "未约归期"
+    },
+    {
+      "asset_id": "RB-04",
+      "asset_model": "Yanshee",
+      "asset_name": "人形机器人",
+      "book_ref": null,
+      "borrower": "江予安",
+      "created_at": "2026-12-18 17:00",
+      "due_date": null,
+      "home_location": "机器人区 C1",
+      "id": 73,
+      "is_open": true,
+      "lend_at": "2026-12-18 17:00",
+      "lend_teacher": "陈佑楷",
+      "model": "Yanshee",
+      "name": "人形机器人",
+      "origin": "软件",
+      "overdue_days": null,
+      "purpose": "交付验收演示",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "未约归期"
+    }
+  ],
+  "ok": true
+}
+
+───── 第 3 步：按设备查历史：DK-01（改口后的那件） ─────
+GET /api/history/DK-01
+HTTP 200
+{
+  "data": {
+    "asset": {
+      "asset_id": "DK-01",
+      "home_location": "嵌入式区 A1",
+      "model": "ESP32-DevKitC",
+      "name": "开发板"
+    },
+    "borrowers": [
+      "周乐恒",
+      "李瑾萱",
+      "蔡梓谦"
+    ],
+    "open": {
+      "asset_id": "DK-01",
+      "asset_model": "ESP32-DevKitC",
+      "asset_name": "开发板",
+      "book_ref": "06-01",
+      "borrower": "周乐恒",
+      "created_at": "2026-12-25 10:35",
+      "due_date": "2026-12-21",
+      "home_location": "嵌入式区 A1",
+      "id": 61,
+      "is_open": true,
+      "lend_at": "2026-12-14 08:42",
+      "lend_teacher": "陈佑楷",
+      "model": "ESP32-DevKitC",
+      "name": "开发板",
+      "origin": "登记簿",
+      "overdue_days": 0,
+      "purpose": "定时采样",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "在借"
+    },
+    "records": [
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": "06-01",
+        "borrower": "周乐恒",
+        "created_at": "2026-12-25 10:35",
+        "due_date": "2026-12-21",
+        "home_location": "嵌入式区 A1",
+        "id": 61,
+        "is_open": true,
+        "lend_at": "2026-12-14 08:42",
+        "lend_teacher": "陈佑楷",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "登记簿",
+        "overdue_days": 0,
+        "purpose": "定时采样",
+        "return_at": null,
+        "return_teacher": null,
+        "status": "在借"
+      },
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": "04-10",
+        "borrower": "李瑾萱",
+        "created_at": "2026-12-25 10:35",
+        "due_date": "2026-12-04",
+        "home_location": "嵌入式区 A1",
+        "id": 46,
+        "is_open": false,
+        "lend_at": "2026-12-03 15:49",
+        "lend_teacher": "黎岳龙",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "登记簿",
+        "overdue_days": null,
+        "purpose": "蓝牙控制",
+        "return_at": "2026-12-04 15:04",
+        "return_teacher": "周未",
+        "status": "已点收"
+      },
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": "01-01",
+        "borrower": "蔡梓谦",
+        "created_at": "2026-12-25 10:35",
+        "due_date": "2026-11-10",
+        "home_location": "嵌入式区 A1",
+        "id": 1,
+        "is_open": false,
+        "lend_at": "2026-11-09 08:38",
+        "lend_teacher": "周未",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "登记簿",
+        "overdue_days": null,
+        "purpose": "串口调试",
+        "return_at": "2026-11-10 14:19",
+        "return_teacher": "黎岳龙",
+        "status": "已点收"
+      }
+    ],
+    "status": "在借"
+  },
+  "ok": true
+}
+
+───── 第 4 步：跟进线索：群里说“已还”的原始消息 ─────
+GET /api/leads?q=%E5%B7%B2%E8%BF%98
+HTTP 200
+{
+  "asset": {
+    "asset_id": "已还",
+    "hits": [],
+    "model": null,
+    "name": null
+  },
+  "hits": [],
+  "ok": true
+}
+
+───── 第 5 步：整理一条口述：能直接办理的（设备在柜、借用人对得上） ─────
+POST /api/draft
+请求体：{"text": "周乐恒 来借 TH-01，12 月 22 日还"}
+HTTP 200
+{
+  "check": {
+    "blocking": [],
+    "can_submit": true,
+    "candidates": [],
+    "draft": {
+      "action": "lend",
+      "asset_ids": [
+        "TH-01"
+      ],
+      "borrower": "周乐恒",
+      "due_date": "2026-12-22",
+      "notes": [],
+      "purpose": null,
+      "quote": "周乐恒 来借 TH-01，12 月 22 日还",
+      "source": "离线替身（未调用真实模型）"
+    },
+    "model_configured": false,
+    "resolved": {
+      "action": "lend",
+      "asset_id": "TH-01",
+      "borrower": "周乐恒",
+      "due_date": "2026-12-22",
+      "purpose": null
+    },
+    "warnings": []
+  },
+  "ok": true
+}
+
+───── 第 6 步：整理一条消息：门口那台被说成 MT-01 ─────
+POST /api/draft
+请求体：{"text": "周乐恒 来借门口那台 MT-01，说到下周三还"}
+HTTP 200
+{
+  "check": {
+    "blocking": [
+      {
+        "code": "ASSET_OUT",
+        "message": "MT-01 还没收回（陈俊熙 于 2026-12-14 15:25 借出），不能再次借出。"
+      }
+    ],
+    "can_submit": false,
+    "candidates": [],
+    "draft": {
+      "action": "lend",
+      "asset_ids": [
+        "MT-01"
+      ],
+      "borrower": "周乐恒",
+      "due_date": null,
+      "notes": [
+        "原文用的是相对日期，无法自动换算，约定归还日留空待人工填写。"
+      ],
+      "purpose": null,
+      "quote": "周乐恒 来借门口那台 MT-01，说到下周三还",
+      "source": "离线替身（未调用真实模型）"
+    },
+    "model_configured": false,
+    "resolved": {
+      "action": "lend",
+      "asset_id": "MT-01",
+      "borrower": "周乐恒",
+      "due_date": null,
+      "purpose": null
+    },
+    "warnings": [
+      {
+        "code": "NOTE",
+        "message": "原文用的是相对日期，无法自动换算，约定归还日留空待人工填写。"
+      }
+    ]
+  },
+  "ok": true
+}
+
+───── 第 7 步：整理一条改口消息：先 DK-07 后 DK-01 ─────
+POST /api/draft
+请求体：{"text": "刚说错了，是 DK-07……不对，是 DK-01，借给梁希研"}
+HTTP 200
+{
+  "check": {
+    "blocking": [
+      {
+        "code": "MULTI_ASSET",
+        "message": "原话提到不止一个资产编号，请确认到底办哪一件。"
+      }
+    ],
+    "can_submit": false,
+    "candidates": [
+      {
+        "asset_id": "DK-07",
+        "holder": null,
+        "home_location": "嵌入式区 A1",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "status": "在柜"
+      },
+      {
+        "asset_id": "DK-01",
+        "holder": "周乐恒",
+        "home_location": "嵌入式区 A1",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "status": "在借"
+      }
+    ],
+    "draft": {
+      "action": "lend",
+      "asset_ids": [
+        "DK-07",
+        "DK-01"
+      ],
+      "borrower": "梁希研",
+      "due_date": null,
+      "notes": [],
+      "purpose": null,
+      "quote": "刚说错了，是 DK-07……不对，是 DK-01，借给梁希研",
+      "source": "离线替身（未调用真实模型）"
+    },
+    "model_configured": false,
+    "resolved": {
+      "action": "lend",
+      "asset_id": null,
+      "borrower": "梁希研",
+      "due_date": null,
+      "purpose": null
+    },
+    "warnings": []
+  },
+  "ok": true
+}
+
+───── 第 8 步：未点收就想再借同一件：拦截 ─────
+POST /api/lend
+请求体：{"asset_id": "DK-01", "borrower": "沈亦舟", "purpose": "补测", "teacher": "陈佑楷"}
+HTTP 400
+{
+  "error": {
+    "code": "ASSET_OUT",
+    "message": "DK-01 还没收回：周乐恒 于 2026-12-14 08:42 借出，至今没有点收记录，不能再借出。"
+  },
+  "ok": false
+}
+
+───── 第 9 步：先点收 DK-01 ─────
+POST /api/receive
+请求体：{"asset_id": "DK-01", "teacher": "陈佑楷"}
+HTTP 200
+{
+  "ok": true,
+  "record": {
+    "asset_id": "DK-01",
+    "asset_model": "ESP32-DevKitC",
+    "asset_name": "开发板",
+    "book_ref": "06-01",
+    "borrower": "周乐恒",
+    "created_at": "2026-12-25 10:35",
+    "due_date": "2026-12-21",
+    "home_location": "嵌入式区 A1",
+    "id": 61,
+    "is_open": false,
+    "lend_at": "2026-12-14 08:42",
+    "lend_teacher": "陈佑楷",
+    "model": "ESP32-DevKitC",
+    "name": "开发板",
+    "origin": "登记簿",
+    "overdue_days": null,
+    "purpose": "定时采样",
+    "return_at": "2026-12-18 17:00",
+    "return_teacher": "陈佑楷",
+    "status": "已点收"
+  },
+  "summary": "交接摘要　班次时钟 2026-12-18 17:00　（交接时点 2026-12-18 17:00）\n在借 7 件；逾期 1 件；未约归期 3 件。\n\n编号\t设备\t借用人\t用途\t借出时间\t约定归还\t状态\nMT-01\t数字万用表\t陈俊熙\t电池电压实测\t2026-12-14 15:25\t2026-12-17\t逾期 1 天\nRB-03\t人形机器人\t蔡梓谦\t迎宾演示\t2026-12-09 14:56\t2026-12-18\t今日到期\nDK-06\t开发板\t黄博远\t串口调试\t2026-12-18 09:24\t2026-12-21\t在借\nUG-02\t模块化机器人\t吴景皓\t巡线调参\t2026-12-16 09:18\t2026-12-22\t在借\nUS-04\t超声波传感器\t林婉晴\t倒车提醒\t2026-12-11 14:21\t未约定\t未约归期\nTH-04\t温湿度传感器\t刘昱航\t机柜测温\t2026-12-17 11:22\t未约定\t未约归期\nRB-04\t人形机器人\t江予安\t交付验收演示\t2026-12-18 17:00\t未约定\t未约归期\n\n约定日期到了或同学说已还，都要点收后才算归还。"
+}
+
+───── 第 10 步：点收之后再借给另一人：允许 ─────
+POST /api/lend
+请求体：{"asset_id": "DK-01", "borrower": "沈亦舟", "purpose": "补测", "teacher": "陈佑楷"}
+HTTP 200
+{
+  "ok": true,
+  "record": {
+    "asset_id": "DK-01",
+    "asset_model": "ESP32-DevKitC",
+    "asset_name": "开发板",
+    "book_ref": null,
+    "borrower": "沈亦舟",
+    "created_at": "2026-12-18 17:00",
+    "due_date": null,
+    "home_location": "嵌入式区 A1",
+    "id": 74,
+    "is_open": true,
+    "lend_at": "2026-12-18 17:00",
+    "lend_teacher": "陈佑楷",
+    "model": "ESP32-DevKitC",
+    "name": "开发板",
+    "origin": "软件",
+    "overdue_days": null,
+    "purpose": "补测",
+    "return_at": null,
+    "return_teacher": null,
+    "status": "未约归期"
+  },
+  "summary": "交接摘要　班次时钟 2026-12-18 17:00　（交接时点 2026-12-18 17:00）\n在借 8 件；逾期 1 件；未约归期 4 件。\n\n编号\t设备\t借用人\t用途\t借出时间\t约定归还\t状态\nMT-01\t数字万用表\t陈俊熙\t电池电压实测\t2026-12-14 15:25\t2026-12-17\t逾期 1 天\nRB-03\t人形机器人\t蔡梓谦\t迎宾演示\t2026-12-09 14:56\t2026-12-18\t今日到期\nDK-06\t开发板\t黄博远\t串口调试\t2026-12-18 09:24\t2026-12-21\t在借\nUG-02\t模块化机器人\t吴景皓\t巡线调参\t2026-12-16 09:18\t2026-12-22\t在借\nUS-04\t超声波传感器\t林婉晴\t倒车提醒\t2026-12-11 14:21\t未约定\t未约归期\nTH-04\t温湿度传感器\t刘昱航\t机柜测温\t2026-12-17 11:22\t未约定\t未约归期\nDK-01\t开发板\t沈亦舟\t补测\t2026-12-18 17:00\t未约定\t未约归期\nRB-04\t人形机器人\t江予安\t交付验收演示\t2026-12-18 17:00\t未约定\t未约归期\n\n约定日期到了或同学说已还，都要点收后才算归还。"
+}
+
+───── 第 11 步：同一件设备的历史仍然查得到全部记录 ─────
+GET /api/history/DK-01
+HTTP 200
+{
+  "data": {
+    "asset": {
+      "asset_id": "DK-01",
+      "home_location": "嵌入式区 A1",
+      "model": "ESP32-DevKitC",
+      "name": "开发板"
+    },
+    "borrowers": [
+      "周乐恒",
+      "李瑾萱",
+      "沈亦舟",
+      "蔡梓谦"
+    ],
+    "open": {
+      "asset_id": "DK-01",
+      "asset_model": "ESP32-DevKitC",
+      "asset_name": "开发板",
+      "book_ref": null,
+      "borrower": "沈亦舟",
+      "created_at": "2026-12-18 17:00",
+      "due_date": null,
+      "home_location": "嵌入式区 A1",
+      "id": 74,
+      "is_open": true,
+      "lend_at": "2026-12-18 17:00",
+      "lend_teacher": "陈佑楷",
+      "model": "ESP32-DevKitC",
+      "name": "开发板",
+      "origin": "软件",
+      "overdue_days": null,
+      "purpose": "补测",
+      "return_at": null,
+      "return_teacher": null,
+      "status": "未约归期"
+    },
+    "records": [
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": null,
+        "borrower": "沈亦舟",
+        "created_at": "2026-12-18 17:00",
+        "due_date": null,
+        "home_location": "嵌入式区 A1",
+        "id": 74,
+        "is_open": true,
+        "lend_at": "2026-12-18 17:00",
+        "lend_teacher": "陈佑楷",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "软件",
+        "overdue_days": null,
+        "purpose": "补测",
+        "return_at": null,
+        "return_teacher": null,
+        "status": "未约归期"
+      },
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": "06-01",
+        "borrower": "周乐恒",
+        "created_at": "2026-12-25 10:35",
+        "due_date": "2026-12-21",
+        "home_location": "嵌入式区 A1",
+        "id": 61,
+        "is_open": false,
+        "lend_at": "2026-12-14 08:42",
+        "lend_teacher": "陈佑楷",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "登记簿",
+        "overdue_days": null,
+        "purpose": "定时采样",
+        "return_at": "2026-12-18 17:00",
+        "return_teacher": "陈佑楷",
+        "status": "已点收"
+      },
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": "04-10",
+        "borrower": "李瑾萱",
+        "created_at": "2026-12-25 10:35",
+        "due_date": "2026-12-04",
+        "home_location": "嵌入式区 A1",
+        "id": 46,
+        "is_open": false,
+        "lend_at": "2026-12-03 15:49",
+        "lend_teacher": "黎岳龙",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "登记簿",
+        "overdue_days": null,
+        "purpose": "蓝牙控制",
+        "return_at": "2026-12-04 15:04",
+        "return_teacher": "周未",
+        "status": "已点收"
+      },
+      {
+        "asset_id": "DK-01",
+        "asset_model": "ESP32-DevKitC",
+        "asset_name": "开发板",
+        "book_ref": "01-01",
+        "borrower": "蔡梓谦",
+        "created_at": "2026-12-25 10:35",
+        "due_date": "2026-11-10",
+        "home_location": "嵌入式区 A1",
+        "id": 1,
+        "is_open": false,
+        "lend_at": "2026-11-09 08:38",
+        "lend_teacher": "周未",
+        "model": "ESP32-DevKitC",
+        "name": "开发板",
+        "origin": "登记簿",
+        "overdue_days": null,
+        "purpose": "串口调试",
+        "return_at": "2026-11-10 14:19",
+        "return_teacher": "黎岳龙",
+        "status": "已点收"
+      }
+    ],
+    "status": "未约归期"
+  },
+  "ok": true
+}
+
+───── 第 12 步：对在柜设备点收：应当报错 ─────
+POST /api/receive
+请求体：{"asset_id": "TH-01", "teacher": "陈佑楷"}
+HTTP 400
+{
+  "error": {
+    "code": "NOT_OUT",
+    "message": "TH-01 当前没有未点收的借出记录，无法办理点收。"
+  },
+  "ok": false
+}
+
+───── 第 13 步：把班次时钟拨回交接时点之前：应当拒绝 ─────
+POST /api/clock
+请求体：{"now": "2026-12-18 16:30"}
+HTTP 400
+{
+  "error": {
+    "code": "CLOCK_BEFORE_HANDOVER",
+    "message": "班次时钟不能早于交接时点 2026-12-18 17:00。"
+  },
+  "ok": false
+}
+
+───── 第 14 步：收尾：确认班次时钟没有漂移 ─────
+GET /api/state
+HTTP 200
+{
+  "business_now": "2026-12-18 17:00",
+  "db_path": "D:\\ws28\\11111\\student\\data\\证据试用.db",
+  "handover_at": "2026-12-18 17:00",
+  "model_configured": false,
+  "ok": true,
+  "seeded_at": "2026-12-25 10:35",
+  "sources": {
+    "assets_rows": "36",
+    "assets_sha": "bfe7726759bcd0fe",
+    "records_rows": "72",
+    "records_sha": "6fd200b71fde99f3"
+  },
+  "stats": {
+    "assets": 36,
+    "in_store": 28,
+    "out": 8,
+    "overdue": 1,
+    "records": 74,
+    "unknown_due": 4
+  }
+}
+

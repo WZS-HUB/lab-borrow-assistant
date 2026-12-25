@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import csv
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -28,6 +29,21 @@ RECORD_HEADER = [
     "来源",
     "资料性质",
 ]
+
+
+def git_commit() -> str:
+    """取当前版本号，让快照能和提交号对上。"""
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=config.BASE_DIR,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return out.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "（本地无 git 仓库）"
 
 
 def main() -> int:
@@ -68,13 +84,18 @@ def main() -> int:
                     ]
                 )
 
+        open_count = conn.execute(
+            "SELECT COUNT(*) FROM records WHERE return_at IS NULL"
+        ).fetchone()[0]
+
         meta_lines = [
             f"快照时间：{datetime.now():%Y-%m-%d %H:%M}",
+            f"对应版本（提交号）：{git_commit()}",
             f"交接时点：{db.get_meta(conn, 'handover_at')}",
             f"班次时钟：{db.get_meta(conn, 'business_now')}",
             f"设备台账核对码：{db.get_meta(conn, 'source_assets_sha')}",
             f"借用登记簿核对码：{db.get_meta(conn, 'source_records_sha')}",
-            f"设备 {len(assets)} 件，登记 {len(records)} 笔",
+            f"设备 {len(assets)} 件，登记 {len(records)} 笔，其中未点收 {open_count} 笔",
             "本快照只含业务数据，不含密钥、代码和运行环境。",
         ]
         (target / "快照说明.txt").write_text("\n".join(meta_lines) + "\n", encoding="utf-8")
