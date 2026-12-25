@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信通实训室 · 设备借用与归还助手</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>信通实训室 · 设备借用与归还</h1>
+    <p class="sub">虚构教学数据 · 按单件办理 · 借出与点收都留时间</p>
+  </div>
+  <div class="clock">
+    <span>班次时钟</span>
+    <b id="business-now">—</b>
+    <span id="model-badge" class="badge">—</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="desk">办理</button>
+  <button class="tab" data-tab="out">在借与逾期</button>
+  <button class="tab" data-tab="history">设备历史</button>
+  <button class="tab" data-tab="borrower">借用人</button>
+  <button class="tab" data-tab="leads">线索核对</button>
+  <button class="tab" data-tab="state">数据状态</button>
+</nav>
+
+<main>
+  <!-- 办理 -->
+  <section class="panel active" id="panel-desk">
+    <div class="grid two">
+      <div class="card">
+        <h2>1. 把学生的话贴进来</h2>
+        <p class="hint">可以只贴一句，也可以把群里的几条一起贴。整理结果只是草稿，写不写账由你核对后决定。</p>
+        <textarea id="draft-text" rows="7" placeholder="例：周乐恒：定时采样用的 ESP32 想借 DK-07。下周一还。&#10;（随后又改口说是 DK-01）"></textarea>
+        <div class="row">
+          <button class="primary" id="btn-draft">整理成草稿</button>
+          <button class="ghost" id="btn-clear">清空并手动填写</button>
+        </div>
+        <div id="draft-status" class="status"></div>
+        <div id="draft-notes" class="notes"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. 核对后办理</h2>
+        <form id="desk-form" class="form" autocomplete="off">
+          <label class="field">
+            <span>动作</span>
+            <select id="f-action">
+              <option value="lend">借出（老师实际交付）</option>
+              <option value="return">点收归还（老师实际收到）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>资产编号</span>
+            <select id="f-asset"></select>
+          </label>
+          <label class="field" id="row-borrower">
+            <span>借用人</span>
+            <input id="f-borrower" list="borrower-list" placeholder="虚构代称即可">
+            <datalist id="borrower-list"></datalist>
+          </label>
+          <label class="field" id="row-purpose">
+            <span>用途</span>
+            <input id="f-purpose" placeholder="如 串口调试">
+          </label>
+          <label class="field" id="row-due">
+            <span>约定归还日（可留空＝未知）</span>
+            <input id="f-due" type="date">
+          </label>
+          <label class="field">
+            <span>签认老师</span>
+            <input id="f-teacher" placeholder="如 陈佑楷">
+          </label>
+          <p class="hint" id="time-hint">签认时间自动取当前班次时钟，办理后不可改。</p>
+          <div class="row">
+            <button class="primary" id="btn-submit" type="submit">确认办理</button>
+            <span id="submit-status" class="status"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <h2>核对结果</h2>
+      <div id="check-blocking" class="issues"></div>
+      <div id="check-warnings" class="issues"></div>
+      <div id="check-candidates"></div>
+    </div>
+  </section>
+
+  <!-- 在借 -->
+  <section class="panel" id="panel-out">
+    <div class="card">
+      <div class="card-head">
+        <h2>在借清单（交接用）</h2>
+        <button class="ghost" id="btn-refresh-out">刷新</button>
+      </div>
+      <p class="hint" id="out-summary">—</p>
+      <table class="table" id="tbl-out">
+        <thead>
+          <tr><th>编号</th><th>设备</th><th>借用人</th><th>用途</th><th>借出签认</th><th>约定归还</th><th>状态</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h3>交接摘要（可直接复制）</h3>
+      <pre id="summary-box" class="summary">—</pre>
+    </div>
+  </section>
+
+  <!-- 设备历史 -->
+  <section class="panel" id="panel-history">
+    <div class="card">
+      <h2>按设备查历史</h2>
+      <p class="hint">"上次那块"用这个查：以前借给过谁、什么时候借走、实际什么时候还的。位置只说明平时放哪儿，不代表现在在柜。</p>
+      <div class="row">
+        <input id="history-code" list="asset-list" placeholder="资产编号，如 RB-04">
+        <datalist id="asset-list"></datalist>
+        <button class="primary" id="btn-history">查询</button>
+      </div>
+      <p id="history-head" class="hint">—</p>
+      <table class="table" id="tbl-history">
+        <thead>
+          <tr><th>登记页行</th><th>借用人</th><th>用途</th><th>借出签认</th><th>借出老师</th><th>约定归还</th><th>点收签认</th><th>点收老师</th><th>状态</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h3>资料里的相关线索（只供核对）</h3>
+      <ul id="history-leads" class="leads"></ul>
+    </div>
+  </section>
+
+  <!-- 借用人 -->
+  <section class="panel" id="panel-borrower">
+    <div class="card">
+      <h2>按借用人查</h2>
+      <div class="row">
+        <input id="borrower-name" list="borrower-list-2" placeholder="借用人化名">
+        <datalist id="borrower-list-2"></datalist>
+        <button class="primary" id="btn-borrower">查询</button>
+      </div>
+      <table class="table" id="tbl-borrower">
+        <thead>
+          <tr><th>编号</th><th>设备</th><th>用途</th><th>借出签认</th><th>约定归还</th><th>点收签认</th><th>状态</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 线索 -->
+  <section class="panel" id="panel-leads">
+    <div class="card">
+      <h2>群聊与便笺检索</h2>
+      <p class="hint">这里只提供线索。群里的申请、声明和老师回复都不单独改账，借还要回到办理页点收签认。</p>
+      <div class="row">
+        <input id="leads-q" placeholder="编号、型号或人名，如 DK-01 / Yanshee / 林婉晴">
+        <button class="primary" id="btn-leads">检索</button>
+      </div>
+      <ul id="leads-list" class="leads"></ul>
+    </div>
+  </section>
+
+  <!-- 数据状态 -->
+  <section class="panel" id="panel-state">
+    <div class="card">
+      <h2>接班与持久化状态</h2>
+      <dl class="kv" id="state-kv"></dl>
+    </div>
+    <div class="card">
+      <h2>班次时钟</h2>
+      <p class="hint">借出与点收的签认时间取自这里。换班或不按当时钟演示时才推进，历史记录不会因此改动。</p>
+      <div class="row">
+        <input id="clock-input" placeholder="2026-12-18 17:00">
+        <button class="primary" id="btn-clock">设置</button>
+        <span id="clock-status" class="status"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
