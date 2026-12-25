@@ -143,8 +143,8 @@ button.mini { padding: 2px 8px; font-size: 12px; }
 .field.wide { grid-column: 1 / -1; }
 .form .row { grid-column: 1 / -1; margin-top: 4px; }
 
-.table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.table th, .table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+.table th, .table td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .table th { background: #fafbfd; font-weight: 600; color: var(--muted); font-size: 12px; }
 .table tbody tr:hover { background: #fafcff; }
 

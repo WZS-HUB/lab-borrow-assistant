@@ -13,22 +13,44 @@ from pathlib import Path
 
 from . import config, db
 
-ASSET_COLUMNS = ("asset_id", "name", "model", "home_location")
-RECORD_COLUMNS = (
-    "book_ref",
-    "asset_id",
-    "borrower",
-    "purpose",
-    "lend_at",
-    "lend_teacher",
-    "due_date",
-    "return_at",
-    "return_teacher",
-)
-
 
 class SeedError(Exception):
     """资料本身不自洽，先别急着用。"""
+
+
+ASSET_LABELS = {
+    "asset_id": "资产编号",
+    "name": "设备名称",
+    "model": "型号或套件标识",
+    "home_location": "归位位置",
+}
+
+RECORD_LABELS = {
+    "book_ref": "登记页码行号",
+    "asset_id": "资产编号",
+    "borrower": "借用人（化名）",
+    "purpose": "用途",
+    "lend_at": "借出签认时间",
+    "lend_teacher": "经手老师",
+    "due_date": "约定归还日",
+    "return_at": "点收签认时间",
+    "return_teacher": "点收老师",
+}
+
+
+def _map_row(raw: dict[str, str], labels: dict[str, str], source: str) -> dict[str, str | None]:
+    """先按列名对齐；列名变了才按原顺序兜底，免得换资料时错位而没人发现。"""
+    keys = list(raw.keys())
+    mapped: dict[str, str | None] = {}
+    for index, key in enumerate(labels):
+        label = labels[key]
+        if label in raw:
+            mapped[key] = _clean(raw[label])
+        elif index < len(keys):
+            mapped[key] = _clean(raw[keys[index]])
+        else:
+            raise SeedError(f"{source} 既没有「{label}」列，列数也不够（只有 {len(keys)} 列）。")
+    return mapped
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
@@ -49,10 +71,15 @@ def _digest(path: Path) -> str:
 
 def load_assets() -> list[dict[str, str]]:
     rows = []
-    for raw in _read_csv(config.ASSET_CSV):
-        item = {key: _clean(raw.get(label)) for key, label in zip(ASSET_COLUMNS, raw.keys())}
+    seen: dict[str, int] = {}
+    for line_no, raw in enumerate(_read_csv(config.ASSET_CSV), start=2):
+        item = _map_row(raw, ASSET_LABELS, "设备台账")
         if not all(item.values()):
-            raise SeedError(f"设备台账有一行不完整：{raw}")
+            raise SeedError(f"设备台账第 {line_no} 行不完整：{raw}")
+        code = item["asset_id"]
+        if code in seen:
+            raise SeedError(f"设备台账里 {code} 出现两次（第 {seen[code]} 行与第 {line_no} 行）。")
+        seen[code] = line_no
         rows.append(item)  # type: ignore[arg-type]
     return rows
 
@@ -60,9 +87,7 @@ def load_assets() -> list[dict[str, str]]:
 def load_records() -> list[dict[str, str | None]]:
     rows: list[dict[str, str | None]] = []
     for raw in _read_csv(config.RECORD_CSV):
-        values = list(raw.values())
-        item = dict(zip(RECORD_COLUMNS, values))
-        cleaned = {key: _clean(value) for key, value in item.items()}
+        cleaned = _map_row(raw, RECORD_LABELS, "借用登记簿")
         for required in ("book_ref", "asset_id", "borrower", "lend_at", "lend_teacher"):
             if not cleaned.get(required):
                 raise SeedError(f"借用登记簿 {cleaned.get('book_ref') or '?'} 缺 {required}")

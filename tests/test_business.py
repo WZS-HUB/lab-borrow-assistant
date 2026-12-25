@@ -186,6 +186,36 @@ def test_重复播种会报错而不是叠加(conn):
         seed.seed(conn)
 
 
+def test_列序变化时仍按列名对齐(tmp_path, monkeypatch):
+    """换一套资料时列顺序可能不同，按列名对齐才不会把型号当成编号。"""
+    fake = tmp_path / "借用登记簿.csv"
+    fake.write_text(
+        "点收老师,点收签认时间,约定归还日,经手老师,借出签认时间,用途,借用人（化名）,资产编号,登记页码行号\n"
+        ",,2026-12-20,陈佑楷,2026-12-10 09:00,补测,测试代称,DK-02,09-01\n",
+        encoding="utf-8-sig",
+    )
+    monkeypatch.setattr(seed.config, "RECORD_CSV", fake)
+    row = seed.load_records()[0]
+    assert row["asset_id"] == "DK-02"
+    assert row["book_ref"] == "09-01"
+    assert row["borrower"] == "测试代称"
+    assert row["due_date"] == "2026-12-20"
+
+
+def test_台账编号重复会被拒绝(tmp_path, monkeypatch):
+    fake = tmp_path / "设备台账.csv"
+    fake.write_text(
+        "资产编号,设备名称,型号或套件标识,归位位置,资料性质\n"
+        "DK-02,开发板,ESP32-DevKitC,嵌入式区 A1,虚构教学数据\n"
+        "DK-02,开发板,ESP32-DevKitC,嵌入式区 A1,虚构教学数据\n",
+        encoding="utf-8-sig",
+    )
+    monkeypatch.setattr(seed.config, "ASSET_CSV", fake)
+    with pytest.raises(seed.SeedError) as info:
+        seed.load_assets()
+    assert "DK-02" in str(info.value)
+
+
 def test_点收只填一栏的资料会被拒绝(tmp_path, monkeypatch):
     """规则是"点收两栏都空"才算没收回；只填一栏是资料不自洽，不能替老师猜。"""
     fake = tmp_path / "借用登记簿.csv"
