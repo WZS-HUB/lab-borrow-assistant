@@ -67,6 +67,13 @@ def load_records() -> list[dict[str, str | None]]:
             if not cleaned.get(required):
                 raise SeedError(f"借用登记簿 {cleaned.get('book_ref') or '?'} 缺 {required}")
         cleaned["purpose"] = cleaned.get("purpose") or ""
+        if bool(cleaned.get("return_at")) != bool(cleaned.get("return_teacher")):
+            raise SeedError(
+                f"借用登记簿 {cleaned['book_ref']} 的点收两栏只填了一栏"
+                f"（点收时间={cleaned.get('return_at') or '空'}，"
+                f"点收老师={cleaned.get('return_teacher') or '空'}）。"
+                "规则是两栏都空才算没收回，这种行不能猜，先核对原簿。"
+            )
         rows.append(cleaned)
     return rows
 

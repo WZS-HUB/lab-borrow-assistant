@@ -110,7 +110,8 @@ def main() -> int:
         record("接班看到的状态与账目统计", "GET", "/api/state")
         record("在借与逾期清单", "GET", "/api/out")
         record("按设备查历史：DK-01（改口后的那件）", "GET", "/api/history/DK-01")
-        record("跟进线索：群里说“已还”的原始消息", "GET", "/api/leads?q=%E5%B7%B2%E8%BF%98")
+        record("线索核对：群里说 MT-01 放在门边（连发两条）", "GET", "/api/leads?q=MT-01")
+        record("线索核对：群里说 MT-03 放到门口蓝筐", "GET", "/api/leads?q=MT-03")
         record(
             "整理一条口述：能直接办理的（设备在柜、借用人对得上）",
             "POST",

@@ -186,6 +186,20 @@ def test_重复播种会报错而不是叠加(conn):
         seed.seed(conn)
 
 
+def test_点收只填一栏的资料会被拒绝(tmp_path, monkeypatch):
+    """规则是"点收两栏都空"才算没收回；只填一栏是资料不自洽，不能替老师猜。"""
+    fake = tmp_path / "借用登记簿.csv"
+    fake.write_text(
+        "登记页码行号,资产编号,借用人（化名）,用途,借出签认时间,经手老师,约定归还日,点收签认时间,点收老师\n"
+        "09-01,DK-02,测试代称,补测,2026-12-10 09:00,陈佑楷,,2026-12-11 10:00,\n",
+        encoding="utf-8-sig",
+    )
+    monkeypatch.setattr(seed.config, "RECORD_CSV", fake)
+    with pytest.raises(seed.SeedError) as info:
+        seed.load_records()
+    assert "09-01" in str(info.value)
+
+
 def test_重置后回到接班状态(conn):
     services.lend(conn, asset_id="RB-04", borrower="临时", teacher="陈佑楷")
     seed.seed(conn, reset=True)
